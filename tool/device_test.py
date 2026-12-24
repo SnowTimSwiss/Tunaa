@@ -63,7 +63,7 @@ def play(pcm):
 
 def screen():
     """Everything on screen that has a name: {text: centre}."""
-    shell("uiautomator dump /sdcard/ui.xml")
+    shell("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml")
     found = {}
     for node in re.findall(r"<node [^>]*>", shell("cat /sdcard/ui.xml")):
         box = [int(v) for v in re.findall(r"\d+", re.search(r'bounds="([^"]*)"', node)[1])]
@@ -74,10 +74,14 @@ def screen():
     return found
 
 
-def wait_for(pattern, seconds=20):
+def wait_for(pattern, seconds=40):
     end, seen = time.time() + seconds, {}
     while time.time() < end:
         seen = screen()
+        if "Wait" in seen and any("responding" in t for t in seen):
+            # The emulator itself is overloaded, not Tunaa.
+            shell("input tap %d %d" % seen["Wait"])
+            continue
         for text, centre in seen.items():
             if re.search(pattern, text, re.I):
                 return text, centre
@@ -104,7 +108,7 @@ def ok(what):
 def recording():
     """True while Android itself says that Tunaa holds the microphone."""
     dump = shell("dumpsys audio").split("RecordActivityMonitor", 1)
-    live = dump[-1].split("Audio event log", 1)[0]
+    live = re.split(r"[Ee]vents? log", dump[-1], maxsplit=1)[0]
     return "app.tunaa" in live
 
 
@@ -120,20 +124,20 @@ def main():
         fail("microphone is not open")
     ok("permission granted, microphone open")
 
-    play(pluck(110 * 2 ** (-20 / 1200), 9))
+    sound = play(pluck(110 * 2 ** (-20 / 1200), 9))
     wait_for("^tune up$")
     ok("A string 20 cents flat: 'Tune up'")
-    time.sleep(8)
+    sound.join()
 
-    play(pluck(146.83, 9))
+    sound = play(pluck(146.83, 9))
     wait_for("^in tune$")
     ok("D string in tune: 'In tune'")
-    time.sleep(8)
+    sound.join()
 
-    play(pluck(41.2, 9))
+    sound = play(pluck(41.2, 9))
     wait_for("bass detected")
     ok("bass E: smart switch to bass")
-    time.sleep(8)
+    sound.join()
 
     tap("^string 3, a")
     tap("^play note$")

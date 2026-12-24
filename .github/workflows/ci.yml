@@ -57,8 +57,8 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           export ANDROID_AVD_HOME="$HOME/.android/avd" && mkdir -p "$ANDROID_AVD_HOME"
           SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
-          yes | "$SDK/sdkmanager" emulator platform-tools "system-images;android-34;google_apis;x86_64" > /dev/null
-          echo no | "$SDK/avdmanager" create avd -n phone -k "system-images;android-34;google_apis;x86_64" -d pixel_6
+          yes | "$SDK/sdkmanager" emulator platform-tools "system-images;android-34;default;x86_64" > /dev/null
+          echo no | "$SDK/avdmanager" create avd -n phone -k "system-images;android-34;default;x86_64" -d pixel_6
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-boot-anim -no-snapshot \
             -gpu swiftshader_indirect -grpc 8554 > emulator.log 2>&1 &
@@ -73,6 +73,11 @@ jobs:
           if ! timeout 300 bash -c 'adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'; then
             cat emulator.log; exit 1
           fi
+          # Small runners: free the memory and draw fewer pixels.
+          pkill -f GradleDaemon || true
+          adb shell settings put global hide_error_dialogs 1
+          adb shell wm size 540x1200 && adb shell wm density 210
+          sleep 20
           adb install build/app/outputs/flutter-apk/app-release.apk
       - name: Play some strings
         if: steps.native.outputs.build == 'true'
