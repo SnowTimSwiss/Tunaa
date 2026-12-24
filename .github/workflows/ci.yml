@@ -62,6 +62,13 @@ jobs:
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-boot-anim -no-snapshot \
             -gpu swiftshader_indirect -grpc 8554 > emulator.log 2>&1 &
+      - uses: actions/cache@v4
+        if: steps.native.outputs.build == 'true'
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('android/**/*.kts', 'android/gradle/wrapper/*.properties') }}
       - name: Build
         if: steps.native.outputs.build == 'true'
         run: |

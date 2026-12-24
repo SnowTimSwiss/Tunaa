@@ -45,14 +45,17 @@ class Room:
 
     STEP = RATE // 50 * 2
 
-    def __init__(self):
-        self.sound = b""
+    def __init__(self, *notes):
+        # Calculated up front: a busy interpreter would make the stream stutter.
+        self.notes = {hz: pluck(hz, 3) for hz in notes}
+        self.sound, self.again = b"", b""
         threading.Thread(target=self._run, daemon=True).start()
 
     def _packets(self):
         fmt = pb.AudioFormat(samplingRate=RATE, channels=pb.AudioFormat.Mono, format=pb.AudioFormat.AUD_FMT_S16)
         start, n = time.time(), 0
         while True:
+            self.sound = self.sound or self.again
             chunk, self.sound = self.sound[: self.STEP], self.sound[self.STEP :]
             yield pb.AudioPacket(format=fmt, audio=chunk.ljust(self.STEP, b"\0"))
             n += 1
@@ -65,10 +68,11 @@ class Room:
             print(f"::warning::injectAudio: {e.code()} {e.details()}")
 
     def play(self, hz):
-        self.sound = pluck(hz, 9)
+        """Plucks the string every three seconds until it is quiet()."""
+        self.sound = self.again = self.notes[hz]
 
     def quiet(self):
-        self.sound = b""
+        self.sound = self.again = b""
         time.sleep(3)
 
 
@@ -107,6 +111,11 @@ def tap(pattern):
 
 
 def fail(why):
+    # Did any sound reach Android at all? Its own level history knows.
+    flinger = shell("dumpsys media.audio_flinger")
+    record = flinger[flinger.find("type 3 (RECORD)") :] if "type 3 (RECORD)" in flinger else "no record thread"
+    print("--- Android's input level (dB):")
+    print("\n".join(re.findall(r".*(?:ower|Frames read|Sample rate|Standby|Active|-\d\d\.\d).*", record)[:60]))
     crash = adb("logcat", "-d", "-t", "300").decode(errors="replace")
     lines = [l for l in crash.splitlines() if re.search(r"FATAL|AndroidRuntime|flutter *:|tunaa.*xception", l)]
     print(f"::error::{why} | {' | '.join(lines[-6:])}")
@@ -136,18 +145,19 @@ def main():
         fail("microphone is not open")
     ok("permission granted, microphone open")
 
-    room = Room()
-    room.play(110 * 2 ** (-20 / 1200))
+    flat_a, d, bass_e = 110 * 2 ** (-20 / 1200), 146.83, 41.2
+    room = Room(flat_a, d, bass_e)
+    room.play(flat_a)
     wait_for("^tune up$")
     ok("A string 20 cents flat: 'Tune up'")
     room.quiet()
 
-    room.play(146.83)
+    room.play(d)
     wait_for("^in tune$")
     ok("D string in tune: 'In tune'")
     room.quiet()
 
-    room.play(41.2)
+    room.play(bass_e)
     wait_for("bass detected")
     ok("bass E: smart switch to bass")
     room.quiet()
