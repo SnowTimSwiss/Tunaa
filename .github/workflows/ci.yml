@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    paths-ignore: ["**.md", "store/**", "docs/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: 3.50.4
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Flutter
+        run: |
+          git clone --depth 1 -b $FLUTTER_VERSION https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  # Mac minutes are expensive on private repositories, so only when it matters.
+  ios:
+    needs: test
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Did anything native change?
+        id: native
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || ! git rev-parse -q --verify HEAD^ >/dev/null \
+            || ! git diff --quiet HEAD^ HEAD -- ios pubspec.yaml .github/workflows/ci.yml; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Flutter
+        if: steps.native.outputs.build == 'true'
+        run: |
+          git clone --depth 1 -b $FLUTTER_VERSION https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Build without signing
+        if: steps.native.outputs.build == 'true'
+        run: flutter build ios --release --no-codesign

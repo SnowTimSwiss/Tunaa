@@ -1,0 +1,30 @@
+name: tunaa
+description: "Tunaa – der schnelle Tuner für Gitarre, Bass und Ukulele."
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+# Bewusst keine Fremd-Pakete: kleiner, schneller, keine Tracker.
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  assets:
+    - assets/fonts/OFL-Anybody.txt
+    - assets/fonts/OFL-NotoSansSymbols.txt
+  fonts:
+    - family: Anybody
+      fonts:
+        - asset: assets/fonts/Anybody.ttf
+    # Anybody hat kein ♯ und ♭.
+    - family: TunaaSymbols
+      fonts:
+        - asset: assets/fonts/TunaaSymbols.ttf
