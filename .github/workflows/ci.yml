@@ -29,6 +29,54 @@ jobs:
       - run: flutter analyze
       - run: flutter test
 
+  # The real app on a virtual phone, with strings played into its microphone.
+  android:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Did anything native change?
+        id: native
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || ! git rev-parse -q --verify HEAD^ >/dev/null \
+            || ! git diff --quiet HEAD^ HEAD -- android pubspec.yaml lib/native.dart tool/device_test.py .github/workflows/ci.yml; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-java@v4
+        if: steps.native.outputs.build == 'true'
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Build
+        if: steps.native.outputs.build == 'true'
+        run: |
+          git clone --depth 1 -b $FLUTTER_VERSION https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          "$RUNNER_TEMP/flutter/bin/flutter" build apk --release --target-platform android-x64
+      - name: Start a phone
+        if: steps.native.outputs.build == 'true'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" emulator platform-tools "system-images;android-34;google_apis;x86_64" > /dev/null
+          echo no | "$SDK/avdmanager" create avd -n phone -k "system-images;android-34;google_apis;x86_64" -d pixel_6
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect -grpc 8554 > emulator.log 2>&1 &
+          timeout 400 bash -c 'adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
+          adb install build/app/outputs/flutter-apk/app-release.apk
+      - name: Play some strings
+        if: steps.native.outputs.build == 'true'
+        run: |
+          python3 -m venv venv && venv/bin/pip -q install grpcio grpcio-tools
+          mkdir stubs && venv/bin/python -m grpc_tools.protoc -I "$ANDROID_HOME/emulator/lib" \
+            --python_out=stubs --grpc_python_out=stubs emulator_controller.proto
+          PYTHONPATH=stubs venv/bin/python tool/device_test.py
+
   # Mac minutes are expensive on private repositories, so only when it matters.
   ios:
     needs: test
