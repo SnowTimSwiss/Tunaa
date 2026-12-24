@@ -67,6 +67,17 @@ void main() {
     await app.settle();
   });
 
+  testWidgets('smart switch goes to bass right after tuning a guitar', (tester) async {
+    final app = await Rig.start(tester);
+    for (final m in [45, 50]) {
+      await app.pluckMidi(m, seconds: .6);
+      await app.play(silence(1.2));
+    }
+    await app.pluckMidi(28, seconds: .6);
+    expect(app.tuner.instrument, Instrument.bass);
+    await app.settle();
+  });
+
   testWidgets('smart switch finds the ukulele and then the guitar again', (tester) async {
     final app = await Rig.start(tester);
     for (final m in [67, 60, 64, 69]) {

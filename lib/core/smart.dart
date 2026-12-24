@@ -51,17 +51,18 @@ class SmartSwitcher {
     _votes.add((key, {for (final i in Instrument.values) i: _fit(hz, selected[i]!, a4)}));
     if (_votes.length > _memory) _votes.removeAt(0);
 
-    double score(Instrument i) {
-      var sum = 0.0, weight = 1.0;
-      for (final v in _votes.reversed) {
-        sum += v.$2[i]! * weight;
-        weight *= 0.7;
+    // How much the notes speak for [i] over the current instrument. Never drops
+    // below zero: a tuned guitar is no argument against picking up the bass.
+    double evidence(Instrument i) {
+      var sum = 0.0;
+      for (final v in _votes) {
+        sum = math.max(0, sum * 0.7 + v.$2[i]! - v.$2[current]!);
       }
       return sum;
     }
 
-    final best = Instrument.values.reduce((a, b) => score(b) > score(a) ? b : a);
-    if (best == current || score(best) - score(current) < _threshold) return null;
+    final best = Instrument.values.reduce((a, b) => evidence(b) > evidence(a) ? b : a);
+    if (evidence(best) < _threshold) return null;
     reset();
     return best;
   }

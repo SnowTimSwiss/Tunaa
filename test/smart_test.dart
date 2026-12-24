@@ -44,6 +44,19 @@ void main() {
     expect(play(Instrument.ukulele, [28]), (Instrument.bass, 1));
   });
 
+  test('what was tuned before does not hold a switch back', () {
+    for (final from in Instrument.values) {
+      final before = [for (final s in standard[from]!.strings) s.toDouble()];
+      // The string that is farthest from anything the old instrument has.
+      final (to, note) = switch (from) {
+        Instrument.guitar => (Instrument.bass, 28.0),
+        Instrument.bass => (Instrument.ukulele, 69.0),
+        Instrument.ukulele => (Instrument.guitar, 45.0),
+      };
+      expect(play(from, [...before, note]), (to, before.length + 1));
+    }
+  });
+
   test('one ambiguous note does not switch', () {
     expect(play(Instrument.guitar, [38]).$1, Instrument.guitar); // drop D
     expect(play(Instrument.bass, [40]).$1, Instrument.bass); // octave of E

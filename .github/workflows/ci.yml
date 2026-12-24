@@ -42,7 +42,7 @@ jobs:
         id: native
         run: |
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || ! git rev-parse -q --verify HEAD^ >/dev/null \
-            || ! git diff --quiet HEAD^ HEAD -- android pubspec.yaml lib/native.dart tool/device_test.py .github/workflows/ci.yml; then
+            || ! git diff --quiet HEAD^ HEAD -- android pubspec.yaml lib tool/device_test.py .github/workflows/ci.yml; then
             echo "build=true" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/setup-java@v5
