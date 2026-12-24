@@ -144,7 +144,10 @@ final class TunaaNative {
 
   @objc private func configurationChanged(_ note: Notification) {
     DispatchQueue.main.async {
-      guard let changed = note.object as? AVAudioEngine, changed === self.engine else { return }
+      // The engine stops itself when the change matters. If it still runs, leave
+      // it alone: restarting could trigger the next change, and so on.
+      guard let changed = note.object as? AVAudioEngine, changed === self.engine, !changed.isRunning
+      else { return }
       self.askForRestart()
     }
   }
