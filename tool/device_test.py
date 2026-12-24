@@ -40,25 +40,36 @@ def pluck(hz, seconds):
     return b"".join(struct.pack("<h", int(v / peak * 14000)) for v in out)
 
 
-def play(pcm):
-    """Feeds the microphone in the background, in real time."""
+class Room:
+    """What the microphone hears: one endless stream, silent between notes."""
 
-    def packets():
+    STEP = RATE // 50 * 2
+
+    def __init__(self):
+        self.sound = b""
+        threading.Thread(target=self._run, daemon=True).start()
+
+    def _packets(self):
         fmt = pb.AudioFormat(samplingRate=RATE, channels=pb.AudioFormat.Mono, format=pb.AudioFormat.AUD_FMT_S16)
-        start, step = time.time(), RATE // 50 * 2
-        for n, i in enumerate(range(0, len(pcm), step)):
+        start, n = time.time(), 0
+        while True:
+            chunk, self.sound = self.sound[: self.STEP], self.sound[self.STEP :]
+            yield pb.AudioPacket(format=fmt, audio=chunk.ljust(self.STEP, b"\0"))
+            n += 1
             time.sleep(max(0, start + n * 0.02 - time.time()))
-            yield pb.AudioPacket(format=fmt, audio=pcm[i : i + step])
 
-    def run():
+    def _run(self):
         try:
-            rpc.EmulatorControllerStub(grpc.insecure_channel("127.0.0.1:8554")).injectAudio(packets())
+            rpc.EmulatorControllerStub(grpc.insecure_channel("127.0.0.1:8554")).injectAudio(self._packets())
         except grpc.RpcError as e:
             print(f"::warning::injectAudio: {e.code()} {e.details()}")
 
-    t = threading.Thread(target=run, daemon=True)
-    t.start()
-    return t
+    def play(self, hz):
+        self.sound = pluck(hz, 9)
+
+    def quiet(self):
+        self.sound = b""
+        time.sleep(3)
 
 
 def screen():
@@ -82,6 +93,7 @@ def wait_for(pattern, seconds=40):
             # The emulator itself is overloaded, not Tunaa.
             shell("input tap %d %d" % seen["Wait"])
             continue
+        print(f"looking for /{pattern}/ in {list(seen)}", flush=True)
         for text, centre in seen.items():
             if re.search(pattern, text, re.I):
                 return text, centre
@@ -124,20 +136,21 @@ def main():
         fail("microphone is not open")
     ok("permission granted, microphone open")
 
-    sound = play(pluck(110 * 2 ** (-20 / 1200), 9))
+    room = Room()
+    room.play(110 * 2 ** (-20 / 1200))
     wait_for("^tune up$")
     ok("A string 20 cents flat: 'Tune up'")
-    sound.join()
+    room.quiet()
 
-    sound = play(pluck(146.83, 9))
+    room.play(146.83)
     wait_for("^in tune$")
     ok("D string in tune: 'In tune'")
-    sound.join()
+    room.quiet()
 
-    sound = play(pluck(41.2, 9))
+    room.play(41.2)
     wait_for("bass detected")
     ok("bass E: smart switch to bass")
-    sound.join()
+    room.quiet()
 
     tap("^string 3, a")
     tap("^play note$")

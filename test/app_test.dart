@@ -27,6 +27,18 @@ void main() {
     expect(find.text('Alles gestimmt. Viel Spass!'), findsOneWidget);
   });
 
+  testWidgets('hears the next note after absolute silence and a hard cut', (tester) async {
+    final app = await Rig.start(tester);
+    for (final (midi, string) in [(45, 1), (50, 2), (45, 1)]) {
+      await app.pluckMidi(midi, seconds: 1.5, level: .4);
+      expect(app.tuner.activeString, string);
+      expect(app.tuner.inTune, isTrue);
+      await app.play(silence(3, noise: 0));
+      expect(app.tuner.sounding, isFalse);
+    }
+    await app.settle();
+  });
+
   testWidgets('says which way to turn', (tester) async {
     final app = await Rig.start(tester);
     await app.pluckMidi(45, cents: -24);
