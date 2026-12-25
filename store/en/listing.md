@@ -24,6 +24,7 @@ WHAT IS IN IT
 • Reference tone for tuning by ear
 • Concert pitch from 415 to 466 Hz
 • Note names in English, German or do re mi
+• Hide the instruments you do not play
 • Light and dark design
 
 WHAT IS NOT IN IT

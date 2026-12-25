@@ -76,10 +76,10 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin, Widget
   );
 
   void _step(int by) {
-    final i = tuner.instrument.index + by;
-    if (i >= 0 && i < Instrument.values.length) {
+    final all = tuner.instruments, i = all.indexOf(tuner.instrument) + by;
+    if (i >= 0 && i < all.length) {
       HapticFeedback.selectionClick();
-      tuner.chooseInstrument(Instrument.values[i]);
+      tuner.chooseInstrument(all[i]);
     }
   }
 
@@ -130,8 +130,11 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin, Widget
       final strings = _StringBoard(tuner: tuner, s: s, look: look);
       final bottom = [
         if (!_needsMic) _ContextRow(tuner: tuner, s: s, look: look),
-        const SizedBox(height: 8),
-        _Switcher(tuner: tuner, s: s, look: look),
+        // Nothing to switch between: leave the room to the fish.
+        if (tuner.instruments.length > 1) ...[
+          const SizedBox(height: 8),
+          _Switcher(tuner: tuner, s: s, look: look),
+        ],
       ];
       final top = _TopBar(
         tuner: tuner,
@@ -612,7 +615,7 @@ class _Switcher extends StatelessWidget {
       );
     }
 
-    final radius = BorderRadius.circular(22);
+    final radius = BorderRadius.circular(22), all = tuner.instruments;
     return SizedBox(
       height: 76,
       child: Row(
@@ -623,11 +626,11 @@ class _Switcher extends StatelessWidget {
               child: Stack(
                 children: [
                   AnimatedAlign(
-                    alignment: Alignment(tuner.instrument.index - 1.0, 0),
+                    alignment: Alignment(all.indexOf(tuner.instrument) * 2 / (all.length - 1) - 1, 0),
                     duration: const Duration(milliseconds: 200),
                     curve: Curves.easeOutCubic,
                     child: FractionallySizedBox(
-                      widthFactor: 1 / 3,
+                      widthFactor: 1 / all.length,
                       heightFactor: 1,
                       child: DecoratedBox(
                         decoration: BoxDecoration(color: look.ink, borderRadius: radius),
@@ -637,7 +640,7 @@ class _Switcher extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (final i in Instrument.values)
+                      for (final i in all)
                         Expanded(
                           child: Tap(
                             label: s.instrument(i),

@@ -32,6 +32,7 @@ class SmartSwitcher {
   }
 
   /// Feeds one frame. Returns another instrument once the evidence is clear.
+  /// Only the instruments in [selected] are considered.
   Instrument? add(double? hz, Instrument current, Map<Instrument, Tuning> selected, double a4) {
     if (hz == null) {
       _steadyHz = null;
@@ -48,7 +49,7 @@ class SmartSwitcher {
 
     final key = (69 + centsBetween(hz, a4) / 100).round();
     _votes.removeWhere((v) => v.$1 == key);
-    _votes.add((key, {for (final i in Instrument.values) i: _fit(hz, selected[i]!, a4)}));
+    _votes.add((key, {for (final e in selected.entries) e.key: _fit(hz, e.value, a4)}));
     if (_votes.length > _memory) _votes.removeAt(0);
 
     // How much the notes speak for [i] over the current instrument. Never drops
@@ -61,7 +62,7 @@ class SmartSwitcher {
       return sum;
     }
 
-    final best = Instrument.values.reduce((a, b) => evidence(b) > evidence(a) ? b : a);
+    final best = selected.keys.reduce((a, b) => evidence(b) > evidence(a) ? b : a);
     if (evidence(best) < _threshold) return null;
     reset();
     return best;

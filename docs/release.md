@@ -1,43 +1,45 @@
 # Tunaa veröffentlichen
 
-## Google Play
+## Neue Version
 
-1. **Upload-Schlüssel.** `android/key.properties` und die `.jks`-Datei liegen absichtlich nicht im Repo (`.gitignore`). Ohne sie signiert der Build mit dem Debug-Schlüssel, den Google Play ablehnt. `key.properties`:
+1. Version an zwei Stellen erhöhen. Die Zahl nach dem `+` folgt aus der Version: 1.2.3 wird 10203. Ein Test passt auf, dass alles zusammenpasst.
+   - `pubspec.yaml`: `version: 1.2.3+10203`
+   - `lib/ui/sheets.dart`: `appVersion = '1.2.3'`
+2. Auf GitHub einen Release mit dem Tag `v1.2.3` veröffentlichen.
+3. Nach ein paar Minuten hängen die Dateien am Release:
 
-   ```properties
-   storeFile=upload-keystore.jks
-   storePassword=...
-   keyAlias=upload
-   keyPassword=...
-   ```
-
-   `storeFile` ist relativ zu `android/`. Neuen Schlüssel erzeugen:
-
-   ```bash
-   keytool -genkeypair -v -keystore android/upload-keystore.jks -alias upload -keyalg RSA -keysize 4096 -validity 10000
-   ```
-
-2. **Version** in `pubspec.yaml` erhöhen (die Zahl nach `+` muss bei jedem Upload steigen), dazu `appVersion` in `lib/ui/sheets.dart`.
-
-3. **Bauen.** Ergebnis: `build/app/outputs/bundle/release/app-release.aab`
-
-   ```bash
-   flutter build appbundle --release
-   ```
-
-4. **Play Console.** App anlegen, dann ausfüllen:
-
-   | Feld | Antwort |
+   | Datei | Wofür |
    | --- | --- |
-   | Texte | `store/de/listing.md`, `store/en/listing.md` |
-   | Grafiken | `store/graphics/`, `store/screenshots/` |
-   | Kategorie | Musik & Audio |
-   | Werbung | Nein |
-   | Datensicherheit | Es werden keine Daten erhoben oder geteilt |
-   | Datenschutzerklärung | öffentliche URL von `docs/privacy.html` |
-   | Zielgruppe | ab 13 (jünger zieht die Familienrichtlinien nach sich) |
+   | `tunaa-1.2.3-play-store.zip` | Alles für Google Play: App (`.aab`), Texte, Grafiken, Screenshots |
+   | `tunaa-1.2.3.apk` | Direkt aufs Handy installieren |
+   | `tunaa-1.2.3-old-phones.apk` | Dasselbe für alte 32-Bit-Handys |
 
-5. **Geschlossener Test.** Neue private Entwicklerkonten müssen vor der Veröffentlichung einen geschlossenen Test mit mehreren Testern über mehrere Tage laufen lassen. Die aktuellen Zahlen zeigt die Play Console.
+4. Play Console: neuen Release anlegen und die `.aab`-Datei aus dem ZIP hochladen.
+
+## Einmalig: Schlüssel auf GitHub
+
+Damit GitHub signieren kann, braucht das Repo unter *Settings → Secrets and variables → Actions* das Secret `ANDROID_SIGNING`. Es enthält `android/key.properties` und `android/upload-keystore.jks`, die absichtlich nicht im Repo liegen. Den Wert erzeugt:
+
+```bash
+tar cz -C android key.properties upload-keystore.jks | base64 | tr -d '\n'
+```
+
+Beide Dateien gut aufbewahren: Updates brauchen denselben Schlüssel. Selbst bauen geht mit `tool/release.sh`, das Ergebnis liegt in `build/release`.
+
+## Einmalig: Google Play einrichten
+
+| Feld | Antwort |
+| --- | --- |
+| Texte | `listing.md` pro Sprache |
+| Grafiken | `icon.png`, dazu `feature-graphic.png` und `screenshots` pro Sprache |
+| Kategorie | Musik & Audio |
+| Werbung | Nein |
+| Datensicherheit | Es werden keine Daten erhoben oder geteilt |
+| Datenschutzerklärung | öffentliche URL von `docs/privacy.html` |
+| Kontakt | tunaa@timserver.uk |
+| Zielgruppe | ab 13 (jünger zieht die Familienrichtlinien nach sich) |
+
+Neue private Entwicklerkonten müssen vor der Veröffentlichung einen geschlossenen Test mit mehreren Testern über mehrere Tage laufen lassen. Die aktuellen Zahlen zeigt die Play Console.
 
 Die App-ID `app.tunaa` lässt sich nach dem ersten Upload nie mehr ändern.
 

@@ -1,28 +1,37 @@
-# Tunaa
+<p align="center"><img src="store/graphics/feature-en.png" alt="Tunaa: guitar, bass and ukulele. No ads."></p>
 
-Der schnelle Tuner für Gitarre, Bass und Ukulele. Android und iPhone, ohne Werbung, ohne Konto, ohne Internet.
+<p align="center">
+  <b><a href="https://github.com/SnowTimSwiss/Tunaa/releases/latest">Download for Android</a></b>
+  &nbsp;·&nbsp; <a href="README.de.md">Deutsch</a>
+  &nbsp;·&nbsp; <a href="mailto:tunaa@timserver.uk">Feedback</a>
+</p>
 
-<img src="store/screenshots/de-1-flat.png" width="180"> <img src="store/screenshots/de-2-tuned.png" width="180"> <img src="store/screenshots/de-3-smart.png" width="180"> <img src="store/screenshots/de-6-dark.png" width="180">
+Open the app, pluck a string, done. Tunaa is a tuner that tunes, and nothing else.
 
-## Bedienung
+<p align="center">
+  <img src="store/screenshots/en-1-flat.png" width="19%" alt="-13">
+  <img src="store/screenshots/en-2-tuned.png" width="19%" alt="0">
+  <img src="store/screenshots/en-3-smart.png" width="19%" alt="Smart">
+  <img src="store/screenshots/en-4-ukulele.png" width="19%" alt="Ukulele">
+  <img src="store/screenshots/en-6-dark.png" width="19%" alt="Dark">
+</p>
 
-- **Saite spielen.** Der Fisch zeigt, wo dein Ton liegt. Er zieht eine Spur hinter sich her, und die Zahl über ihm sagt, wie viele Cent fehlen. Schwimmt er in die Mitte, wird alles grün.
-- **Smart** erkennt am Ton, welches Instrument du spielst, und wechselt mit. Lag es falsch, tippst du auf „Zurück“, dann hält es sich raus.
-- **Saite antippen**, um nur sie zu stimmen oder ihren Ton zu hören.
+## What it does
 
-## Aufbau
+- **Shows how far off you are.** The fish swims to where your note is, the number above it counts the cents, and its wake shows which way the pitch is moving. In tune, the whole screen turns green.
+- **Smart switch.** Put down the guitar, pick up the bass and play. Tunaa hears the difference and switches by itself.
+- **Only your instruments.** Hide the ones you do not play.
+- **Tunings.** Drop D, DADGAD, open tunings and more. 7-string guitar, 5- and 6-string bass, baritone ukulele.
+- **By ear, too.** Tap a string to tune only that one or to hear its note.
+- **Your way.** Concert pitch from 415 to 466 Hz, note names as A B C, A H C or La Si Do, light and dark. In English, German, French, Italian and Spanish.
 
-| Datei | Aufgabe |
-| --- | --- |
-| `lib/core/pitch.dart` | Tonhöhe: normalisierte Autokorrelation, dann Feinmessung über mehrere Perioden |
-| `lib/core/smart.dart` | Welches Instrument passt zu den gehörten Tönen? |
-| `lib/core/tuner.dart` | Zustand der App |
-| `lib/ui/` | Oberfläche, komplett selbst gezeichnet |
-| `android/…/MainActivity.kt`, `ios/Runner/TunaaNative.swift` | Mikrofon, Referenzton, Einstellungen |
+## What it does not do
 
-Es gibt bewusst keine Fremd-Pakete.
+No ads, no account, no tracking. On Android the app does not even have permission to use the internet. The sound is analysed on your phone and never saved. [Privacy](docs/privacy.html)
 
-## Entwickeln
+## Build it yourself
+
+Tunaa is written in [Flutter](https://flutter.dev) and uses no third-party packages.
 
 ```bash
 flutter run
@@ -32,10 +41,16 @@ flutter run
 flutter test
 ```
 
-Veröffentlichen: siehe [docs/release.md](docs/release.md).
+| File | Job |
+| --- | --- |
+| `lib/core/pitch.dart` | Pitch: normalised autocorrelation, refined over several periods |
+| `lib/core/smart.dart` | Which instrument fits the notes heard so far? |
+| `lib/core/tuner.dart` | The state of the app |
+| `lib/ui/` | The interface, drawn from scratch |
+| `MainActivity.kt`, `TunaaNative.swift` | Microphone, reference tone, settings |
 
-## Lizenz
+The code also builds for iPhone, but it is not in the App Store yet. How releases are made: [docs/release.md](docs/release.md) (German).
 
-Copyright (C) 2026 SnowTimSwiss. [GNU AGPLv3](LICENSE) (nur Version 3).
+## Licence
 
-Die Schriften in `assets/fonts/` stehen unter der SIL Open Font License, die Texte liegen daneben.
+Copyright (C) 2026 SnowTimSwiss. [GNU AGPLv3](LICENSE), version 3 only. The fonts in `assets/fonts/` are under the SIL Open Font License.

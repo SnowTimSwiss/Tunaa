@@ -95,6 +95,16 @@ void main() {
     await a.tester.tap(find.bySemanticsLabel('Einstellungen'));
     await a.tester.pumpAndSettle();
   });
+  shotOn('x-settings-one', saved: {'hidden': 'bass,ukulele'}, (a) async {
+    await a.tester.tap(find.bySemanticsLabel('Einstellungen'));
+    await a.tester.pumpAndSettle();
+  });
+  shotOn('x-two', saved: {'hidden': 'ukulele'}, (a) async {
+    await a.pluckMidi(33, seconds: .8, level: .3);
+  });
+  shotOn('x-one', saved: {'hidden': 'bass,ukulele'}, (a) async {
+    await a.pluckMidi(45, cents: -6, seconds: .8, level: .3);
+  });
   shotOn(
     'x-seven-flats',
     saved: {'tuning.guitar': 'halfDown', 'naming': 'english'},

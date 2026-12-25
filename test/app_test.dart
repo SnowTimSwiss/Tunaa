@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -196,6 +198,57 @@ void main() {
     expect(find.text('Kopiert: $feedbackAddress'), findsOneWidget);
   });
 
+  testWidgets('instruments can be hidden, but never all of them', (tester) async {
+    final app = await Rig.start(tester);
+    final hero = find.bySemanticsLabel('Ukulele');
+    expect(hero, findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Einstellungen'));
+    await tester.pumpAndSettle();
+    Future<void> toggle(String name) async {
+      await tester.tap(find.bySemanticsLabel(name).last);
+      await tester.pumpAndSettle();
+    }
+
+    // Hiding the current one moves on to the next.
+    await toggle('Gitarre');
+    expect(app.tuner.instrument, Instrument.bass);
+    await toggle('Ukulele');
+    await toggle('Bass');
+    expect(app.tuner.instruments, [Instrument.bass]);
+    expect(find.text('Smart-Switch'), findsNothing);
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    expect(hero, findsNothing);
+
+    // Smart switch leaves hidden instruments alone.
+    await app.pluckMidi(67);
+    expect(app.tuner.instrument, Instrument.bass);
+    await app.settle();
+
+    final again = Tuner(app.native);
+    await again.loadSettings();
+    expect((again.instruments.single, again.instrument), (Instrument.bass, Instrument.bass));
+    again.setShown(Instrument.guitar, true);
+    expect(again.instruments, [Instrument.guitar, Instrument.bass]);
+  });
+
+  testWidgets('smart switch only picks from the shown instruments', (tester) async {
+    final app = await Rig.start(tester, saved: {'hidden': 'bass'});
+    await app.pluckMidi(28);
+    expect(app.tuner.instrument, Instrument.guitar);
+    await app.play(silence(1.2));
+    await app.pluckMidi(67);
+    expect(app.tuner.instrument, Instrument.ukulele);
+    await app.settle();
+  });
+
+  test('version numbers agree', () {
+    // 1.2.3 is build 10203, so the build number always rises with the version.
+    final [major, minor, patch] = appVersion.split('.').map(int.parse).toList();
+    final build = major * 10000 + minor * 100 + patch;
+    expect(File('pubspec.yaml').readAsStringSync(), contains('\nversion: $appVersion+$build\n'));
+  });
+
   testWidgets('settings and tunings are saved and restored', (tester) async {
     final app = await Rig.start(tester);
     await tester.tap(find.text('Standard'));
@@ -208,6 +261,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Tiefer'));
     await tester.tap(find.text('A B C'));
+    await tester.ensureVisible(find.text('Dunkel'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Dunkel'));
     await tester.pumpAndSettle();
     final again = Tuner(app.native);

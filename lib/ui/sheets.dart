@@ -12,7 +12,7 @@ import 'controls.dart';
 import 'look.dart';
 import 'shapes.dart';
 
-const appVersion = '1.2.0';
+const appVersion = '1.0.0';
 
 /// Slides a panel up from the bottom. [builder] runs again on every change.
 Future<void> showSheet(
@@ -158,29 +158,43 @@ List<Widget> settingRows(BuildContext context, Tuner tuner, Strings s, Look look
     ),
   );
   return [
-    Tap(
-      selected: tuner.smart,
-      onTap: () => tuner.setSmart(!tuner.smart),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 8, 4, 0),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(s['smartTitle'], style: type(18, weight: 700, color: look.ink)),
-                  const SizedBox(height: 2),
-                  Text(s['smartText'], style: type(15, weight: 480, color: look.quiet, height: 1.35)),
-                ],
+    heading(s['instruments']),
+    Row(
+      children: [
+        for (final i in Instrument.values) ...[
+          if (i.index > 0) const SizedBox(width: 8),
+          Expanded(
+            child: _InstrumentTile(tuner: tuner, instrument: i, name: s.instrument(i), look: look),
+          ),
+        ],
+      ],
+    ),
+    if (tuner.instruments.length > 1) ...[
+      const SizedBox(height: 14),
+      Tap(
+        selected: tuner.smart,
+        onTap: () => tuner.setSmart(!tuner.smart),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 4, 0),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(s['smartTitle'], style: type(18, weight: 700, color: look.ink)),
+                    const SizedBox(height: 2),
+                    Text(s['smartText'], style: type(15, weight: 480, color: look.quiet, height: 1.35)),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 16),
-            Toggle(on: tuner.smart, look: look),
-          ],
+              const SizedBox(width: 16),
+              Toggle(on: tuner.smart, look: look),
+            ],
+          ),
         ),
       ),
-    ),
+    ],
     heading(s['a4']),
     Row(
       children: [
@@ -247,6 +261,58 @@ List<Widget> settingRows(BuildContext context, Tuner tuner, Strings s, Look look
       ),
     ),
   ];
+}
+
+/// One instrument, on or off.
+class _InstrumentTile extends StatelessWidget {
+  const _InstrumentTile({
+    required this.tuner,
+    required this.instrument,
+    required this.name,
+    required this.look,
+  });
+  final Tuner tuner;
+  final Instrument instrument;
+  final String name;
+  final Look look;
+
+  @override
+  Widget build(BuildContext context) {
+    final on = tuner.instruments.contains(instrument);
+    final color = on ? look.ground : look.ink;
+    return Tap(
+      label: name,
+      selected: on,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        tuner.setShown(instrument, !on);
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+        decoration: BoxDecoration(
+          color: on ? look.ink : null,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: on ? look.ink : look.tint(0.45), width: 2.5),
+        ),
+        child: Column(
+          children: [
+            GlyphIcon(GlyphIcon.ofInstrument(instrument), color: color, size: 30),
+            const SizedBox(height: 4),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(name, style: type(16, weight: 700, color: color)),
+            ),
+            const SizedBox(height: 4),
+            // Keeps its place when off, so nothing jumps.
+            Opacity(
+              opacity: on ? 1 : 0,
+              child: GlyphIcon(Glyph.check, color: color, size: 18),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// Starts a mail. Without a mail app the address is copied instead.

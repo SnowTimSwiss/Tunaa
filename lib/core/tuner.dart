@@ -32,6 +32,7 @@ class Tuner extends ChangeNotifier {
   // Settings
   Instrument instrument = Instrument.guitar;
   final Map<Instrument, Tuning> _selected = {for (final i in Instrument.values) i: tunings[i]!.first};
+  final Set<Instrument> _hidden = {};
   NoteNaming naming;
   ThemeChoice theme = ThemeChoice.system;
   bool smart = true;
@@ -55,6 +56,12 @@ class Tuner extends ChangeNotifier {
   final ValueNotifier<int> stringDone = ValueNotifier(0);
   final ValueNotifier<int> allDone = ValueNotifier(0);
 
+  /// The instruments the user plays. Never empty.
+  List<Instrument> get instruments => [
+    for (final i in Instrument.values)
+      if (!_hidden.contains(i)) i,
+  ];
+
   Tuning get tuning => _selected[instrument]!;
   Tuning tuningOf(Instrument i) => _selected[i]!;
   bool get complete => tuned.length == tuning.strings.length;
@@ -75,7 +82,10 @@ class Tuner extends ChangeNotifier {
       final s = await _native.load();
       T pick<T extends Enum>(List<T> values, String key, T fallback) =>
           values.firstWhere((v) => v.name == s[key], orElse: () => fallback);
-      instrument = pick(Instrument.values, 'instrument', instrument);
+      final hidden = '${s['hidden']}'.split(',');
+      _hidden.addAll(Instrument.values.where((i) => hidden.contains(i.name)));
+      if (instruments.isEmpty) _hidden.clear();
+      instrument = pick(instruments, 'instrument', instruments.first);
       naming = pick(NoteNaming.values, 'naming', naming);
       theme = pick(ThemeChoice.values, 'theme', theme);
       smart = s['smart'] != 'off';
@@ -170,8 +180,9 @@ class Tuner extends ChangeNotifier {
     final loud = f.hz == null ? 0.0 : ((20 * math.log(f.rms + 1e-9) / math.ln10 + 60) / 50).clamp(0.0, 1.0);
     level += (loud - level) * (loud > level ? 0.6 : 0.12);
 
-    if (smart && lockedString == null) {
-      final other = _smart.add(f.hz, instrument, _selected, a4.toDouble());
+    if (smart && lockedString == null && instruments.length > 1) {
+      final choice = {for (final i in instruments) i: _selected[i]!};
+      final other = _smart.add(f.hz, instrument, choice, a4.toDouble());
       if (other != null) {
         final from = instrument;
         _switchTo(other);
@@ -272,6 +283,20 @@ class Tuner extends ChangeNotifier {
     if (i == instrument) return;
     stopTone();
     _switchTo(i);
+    notifyListeners();
+  }
+
+  /// Shows or hides an instrument. The last one always stays.
+  void setShown(Instrument i, bool on) {
+    if (on ? !_hidden.contains(i) : _hidden.contains(i) || instruments.length == 1) return;
+    on ? _hidden.remove(i) : _hidden.add(i);
+    _save('hidden', _hidden.map((h) => h.name).join(','));
+    _smart.reset();
+    if (switchedFrom == i) switchedFrom = null;
+    if (!on && i == instrument) {
+      stopTone();
+      _switchTo(instruments.first);
+    }
     notifyListeners();
   }
 

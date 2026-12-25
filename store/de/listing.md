@@ -24,6 +24,7 @@ WAS DRIN IST
 • Referenzton zum Stimmen nach Gehör
 • Kammerton einstellbar von 415 bis 466 Hz
 • Notennamen mit H, mit B oder als Do Re Mi
+• Instrumente ausblenden, die du nicht spielst
 • Helles und dunkles Design
 
 WAS NICHT DRIN IST
