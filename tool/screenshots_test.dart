@@ -59,7 +59,9 @@ void main() {
         for (final m in [40, 45]) {
           await a.pluckMidi(m, seconds: .7);
         }
-        await a.pluckMidi(50, cents: -14, seconds: .6, level: .3);
+        for (var c = -44.0; c <= -14; c += 5) {
+          await a.pluckMidi(50, cents: c, seconds: .4, level: .3);
+        }
       });
       shot('$l-2-tuned', lang: l, (a) async {
         for (final m in [40, 45, 50, 55]) {

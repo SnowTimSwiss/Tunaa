@@ -127,7 +127,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin, Widget
             ? _MicCard(tuner: tuner, s: s, look: look)
             : _Reading(tuner: tuner, motion: _motion, s: s, look: look),
       );
-      final strings = _StringBoard(tuner: tuner, motion: _motion, s: s, look: look);
+      final strings = _StringBoard(tuner: tuner, s: s, look: look);
       final bottom = [
         if (!_needsMic) _ContextRow(tuner: tuner, s: s, look: look),
         const SizedBox(height: 8),
@@ -151,7 +151,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin, Widget
                 child: Column(
                   children: [
                     top,
-                    if (_needsMic) const Spacer() else Expanded(child: strings),
+                    if (_needsMic) const Spacer() else Expanded(child: Center(child: strings)),
                     ...bottom,
                   ],
                 ),
@@ -168,8 +168,8 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin, Widget
             child: Column(
               children: [
                 top,
-                Expanded(flex: 11, child: hero),
-                if (!_needsMic) Expanded(flex: 8, child: strings),
+                Expanded(child: hero),
+                if (!_needsMic) strings,
                 ...bottom,
               ],
             ),
@@ -252,7 +252,7 @@ class _Reading extends StatelessWidget {
     return Column(
       children: [
         Expanded(
-          flex: 5,
+          flex: 4,
           child: Center(
             child: name == null
                 ? Padding(
@@ -293,22 +293,19 @@ class _Reading extends StatelessWidget {
           ),
         ),
         SizedBox(
-          height: 74,
+          height: 48,
           child: _Advice(tuner: tuner, motion: motion, s: s, look: look),
         ),
         Expanded(
-          flex: 3,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 84, maxHeight: 170),
-            child: Stage(motion: motion, tuner: tuner, look: look),
-          ),
+          flex: 8,
+          child: Stage(motion: motion, tuner: tuner, look: look),
         ),
       ],
     );
   }
 }
 
-/// "Higher / 12 cents flat". Updated a few times a second so it can be read.
+/// "Tune up", "Tune down", "In tune". The number swims with the fish. Updated a few times a second so it can be read.
 class _Advice extends StatefulWidget {
   const _Advice({required this.tuner, required this.motion, required this.s, required this.look});
   final Tuner tuner;
@@ -364,16 +361,9 @@ class _AdviceState extends State<_Advice> {
       excludeSemantics: true,
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(advice, style: type(32, weight: 800, width: 115, color: widget.look.ink, height: 1.1)),
-            // Always present, so nothing jumps.
-            Text(
-              t.inTune || close ? ' ' : s.cents(_shown),
-              style: type(17, weight: 550, color: widget.look.quiet, height: 1.3),
-            ),
-          ],
+        child: Text(
+          !close && _shown.abs() > 99 ? s.cents(_shown) : advice,
+          style: type(32, weight: 800, width: 115, color: widget.look.ink, height: 1.1),
         ),
       ),
     );
@@ -442,9 +432,8 @@ class _BigFish extends CustomPainter {
 }
 
 class _StringBoard extends StatelessWidget {
-  const _StringBoard({required this.tuner, required this.motion, required this.s, required this.look});
+  const _StringBoard({required this.tuner, required this.s, required this.look});
   final Tuner tuner;
-  final Motion motion;
   final Strings s;
   final Look look;
 
@@ -452,53 +441,44 @@ class _StringBoard extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final midi = tuner.tuning.strings, n = midi.length;
-      // Bass and ukulele strings stay together instead of spreading out.
+      // Bass and ukulele pegs stay together instead of spreading out.
       final width = math.min(box.maxWidth, n * 84.0), slot = width / n;
       final size = math.min(slot - 4, 60.0);
       final active = tuner.activeString;
       return Center(
+        heightFactor: 1,
         child: SizedBox(
           width: width,
-          child: CustomPaint(
-            painter: StringsPainter(
-              motion: motion,
-              look: look,
-              midi: midi,
-              active: active ?? (tuner.playingTone ? tuner.lockedString : null),
-              locked: tuner.lockedString,
-              bottom: size + 2,
-            ),
-            child: Row(
-              children: [
-                for (var i = 0; i < n; i++)
-                  Expanded(
-                    child: Tap(
-                      label: [
-                        s['string'].replaceFirst('{}', '${n - i}'),
-                        noteName(midi[i], tuner.naming, flats: tuner.tuning.flats),
-                        if (tuner.tuned.contains(i)) s['tuned'],
-                        if (tuner.lockedString == i) s['locked'],
-                      ].join(', '),
-                      selected: tuner.lockedString == i,
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        tuner.toggleLock(i);
-                      },
-                      child: Align(
-                        alignment: Alignment.bottomCenter,
-                        child: _Peg(
-                          size: size,
-                          text: noteName(midi[i], tuner.naming, flats: tuner.tuning.flats),
-                          look: look,
-                          tuned: tuner.tuned.contains(i),
-                          active: i == active || i == tuner.lockedString,
-                          dim: tuner.lockedString != null && tuner.lockedString != i,
-                        ),
+          child: Row(
+            children: [
+              for (var i = 0; i < n; i++)
+                Expanded(
+                  child: Tap(
+                    label: [
+                      s['string'].replaceFirst('{}', '${n - i}'),
+                      noteName(midi[i], tuner.naming, flats: tuner.tuning.flats),
+                      if (tuner.tuned.contains(i)) s['tuned'],
+                      if (tuner.lockedString == i) s['locked'],
+                    ].join(', '),
+                    selected: tuner.lockedString == i,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      tuner.toggleLock(i);
+                    },
+                    child: Center(
+                      heightFactor: 1,
+                      child: _Peg(
+                        size: size,
+                        text: noteName(midi[i], tuner.naming, flats: tuner.tuning.flats),
+                        look: look,
+                        tuned: tuner.tuned.contains(i),
+                        active: i == active || i == tuner.lockedString,
+                        dim: tuner.lockedString != null && tuner.lockedString != i,
                       ),
                     ),
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
         ),
       );

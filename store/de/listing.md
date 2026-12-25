@@ -12,7 +12,7 @@
 
 App öffnen, Saite spielen, fertig. Tunaa ist ein Stimmgerät für Gitarre, Bass und Ukulele, das einfach stimmt.
 
-Ein kleiner Fisch schwimmt dorthin, wo dein Ton gerade ist. Schwimmt er ins Tor, wird der ganze Bildschirm grün. Das siehst du auch, wenn das Handy auf dem Tisch liegt.
+Ein kleiner Fisch schwimmt dorthin, wo dein Ton gerade ist. Die Zahl über ihm sagt dir genau, wie viel noch fehlt. Schwimmt er in die Mitte, wird der ganze Bildschirm grün. Das siehst du auch, wenn das Handy auf dem Tisch liegt.
 
 SMART-SWITCH
 Du legst die Gitarre weg und nimmst den Bass? Spiel einfach. Tunaa merkt es und wechselt mit.

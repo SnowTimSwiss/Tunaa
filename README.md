@@ -6,7 +6,7 @@ Der schnelle Tuner für Gitarre, Bass und Ukulele. Android und iPhone, ohne Werb
 
 ## Bedienung
 
-- **Saite spielen.** Der Fisch zeigt, wo dein Ton liegt. Schwimmt er ins Tor, wird alles grün.
+- **Saite spielen.** Der Fisch zeigt, wo dein Ton liegt. Er zieht eine Spur hinter sich her, und die Zahl über ihm sagt, wie viele Cent fehlen. Schwimmt er in die Mitte, wird alles grün.
 - **Smart** erkennt am Ton, welches Instrument du spielst, und wechselt mit. Lag es falsch, tippst du auf „Zurück“, dann hält es sich raus.
 - **Saite antippen**, um nur sie zu stimmen oder ihren Ton zu hören.
 

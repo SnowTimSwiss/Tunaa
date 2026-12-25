@@ -4,6 +4,8 @@ import 'package:tunaa/core/music.dart';
 import 'package:tunaa/core/tuner.dart';
 import 'package:tunaa/native.dart';
 import 'package:tunaa/strings.dart';
+import 'package:tunaa/ui/motion.dart';
+import 'package:tunaa/ui/stage.dart';
 
 import 'fake_native.dart';
 import 'synth.dart';
@@ -184,6 +186,20 @@ void main() {
       (again.tuning.id, again.a4, again.naming, again.theme),
       ('dropD', 439, NoteNaming.english, ThemeChoice.dark),
     );
+  });
+
+  testWidgets('the number swims along and the wake shows a string being tuned', (tester) async {
+    final app = await Rig.start(tester);
+    for (final off in [-40.0, -25.0, -10.0]) {
+      await app.pluckMidi(50, cents: off, seconds: .5, level: .3);
+    }
+    final motion = tester.widget<Stage>(find.byType(Stage)).motion;
+    expect(motion.shownCents, closeTo(-10, 2));
+    expect(motion.trail.first.position, closeTo(Motion.place(-40), .05));
+    expect(motion.trail.last.position, closeTo(Motion.place(-10), .05));
+    await app.settle();
+    await tester.pumpAndSettle();
+    expect(motion.trail, isEmpty);
   });
 
   testWidgets('no frames are drawn while nothing plays', (tester) async {

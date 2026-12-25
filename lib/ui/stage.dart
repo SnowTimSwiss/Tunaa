@@ -7,7 +7,8 @@ import 'look.dart';
 import 'motion.dart';
 import 'shapes.dart';
 
-/// The water line: a scale with the fish swimming towards the right pitch.
+/// The water: a scale with the fish swimming towards the right pitch, the
+/// distance in cents above it and its wake below.
 class Stage extends StatelessWidget {
   const Stage({super.key, required this.motion, required this.tuner, required this.look});
   final Motion motion;
@@ -17,143 +18,114 @@ class Stage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: RepaintBoundary(
-      child: CustomPaint(size: Size.infinite, painter: _StagePainter(motion, tuner.inTune, look)),
+      child: CustomPaint(
+        size: Size.infinite,
+        painter: _StagePainter(motion, tuner.sounding, tuner.inTune, look),
+      ),
     ),
   );
 }
 
 class _StagePainter extends CustomPainter {
-  _StagePainter(this.m, this.inTune, this.look) : super(repaint: m);
+  _StagePainter(this.m, this.sounding, this.inTune, this.look) : super(repaint: m);
   final Motion m;
-  final bool inTune;
+  final bool sounding, inTune;
   final Look look;
+
+  void _text(Canvas canvas, String text, double size, double weight, Color color, Offset centre) {
+    final p = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: type(size, weight: weight, color: color, height: 1),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    p.paint(canvas, centre - Offset(p.width / 2, p.height / 2));
+    p.dispose();
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
-    final fish = math.min(size.height * 0.27, 40.0);
-    final y = size.height * 0.46, mid = size.width / 2, half = mid - fish * 1.7;
+    final fish = math.min(size.height * 0.13, 30.0);
+    final pill = math.min(size.height * 0.2, 46.0);
+    final mid = size.width / 2, half = mid - fish * 1.4;
+    final y = pill + 12 + fish * 0.85;
+    final top = y - fish, bottom = size.height - 26;
+    double at(num cents) => mid + Motion.place(cents.toDouble()) * half;
 
-    // Ticks, close together where it matters.
-    final tick = Paint()..strokeCap = StrokeCap.round;
-    for (final c in const [-50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50]) {
-      final x = mid + Motion.place(c.toDouble()) * half;
-      final long = c == 0 || c.abs() == 50;
-      tick
-        ..color = look.tint(long ? 0.55 : 0.32)
-        ..strokeWidth = 2.5;
-      final top = y + fish * 1.35;
-      canvas.drawLine(Offset(x, top), Offset(x, top + (long ? 12 : 7)), tick);
+    canvas
+      ..save()
+      ..clipRect(Offset.zero & size);
+
+    // The lane is exactly as wide as "in tune".
+    canvas.drawRRect(
+      RRect.fromLTRBR(at(-Tuner.inTuneCents), top, at(Tuner.inTuneCents), bottom, const Radius.circular(10)),
+      Paint()..color = look.tint(0.2),
+    );
+    final line = Paint();
+    for (final c in const [-50, -30, -20, -10, 0, 10, 20, 30, 50]) {
+      line
+        ..color = look.tint(c == 0 ? 0.6 : 0.2)
+        ..strokeWidth = c == 0 ? 2.5 : 1.5;
+      canvas.drawLine(Offset(at(c), top), Offset(at(c), bottom), line);
+      if (c.abs() != 30) {
+        _text(canvas, '${c.abs()}', 14, 600, look.quiet, Offset(at(c), size.height - 11));
+      }
     }
 
-    // The harbour: once the whole fish fits inside, the string is in tune.
-    final gate = fish * 2.2;
-    final gatePaint = Paint()
-      ..color = look.ink
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4
-      ..strokeCap = StrokeCap.round;
-    for (final side in const [-1.0, 1.0]) {
-      final x = mid + side * gate;
-      canvas.drawPath(
-        Path()
-          ..moveTo(x - side * fish * 0.45, y - fish * 1.15)
-          ..quadraticBezierTo(x + side * fish * 0.12, y, x - side * fish * 0.45, y + fish * 1.15),
-        gatePaint,
+    // The wake drifts down: straight means steady, slanted means it moves.
+    final speed = (bottom - y) / Motion.trailSeconds;
+    final wake = Paint()
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 5;
+    for (var i = 1; i < m.trail.length; i++) {
+      final a = m.trail[i - 1], b = m.trail[i];
+      if (a.string != b.string || b.time - a.time > 0.1) continue;
+      final age = (m.clock - b.time) / Motion.trailSeconds;
+      canvas.drawLine(
+        Offset(mid + a.position * half, y + (m.clock - a.time) * speed),
+        Offset(mid + b.position * half, y + (m.clock - b.time) * speed),
+        wake..color = Color.lerp(look.ink, look.ground, 0.15 + 0.7 * age)!,
       );
     }
 
-    // The string, swinging with the real loudness.
-    final amp = m.reduced ? 0.0 : m.level * fish * 0.42;
     final fx = mid + m.position * half;
-    final path = Path();
-    for (var x = 0.0; x <= size.width; x += 4) {
-      final ends = math.sin(math.pi * x / size.width);
-      final wave = math.sin(x / size.width * math.pi * 7) * math.cos(m.phase * 5);
-      final p = y + wave * ends * amp;
-      x == 0 ? path.moveTo(x, p) : path.lineTo(x, p);
-    }
     canvas
       ..save()
-      // Leave some air around the fish so it reads at a glance.
-      ..clipPath(
-        Path()
-          ..fillType = PathFillType.evenOdd
-          ..addRect(Offset.zero & size)
-          ..addOval(Rect.fromCenter(center: Offset(fx, y), width: fish * 3.7, height: fish * 3)),
-      )
-      ..drawPath(
-        path,
-        Paint()
-          ..color = look.tint(0.75)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3
-          ..strokeCap = StrokeCap.round,
-      )
-      ..restore()
-      ..save()
       ..translate(fx, y)
-      ..rotate(m.reduced ? 0 : (m.position * 0.1))
       ..scale(m.facing.abs() < 0.12 ? 0.12 * (m.facing < 0 ? -1 : 1) : m.facing, 1)
       // The tail makes it back-heavy; centre the whole animal.
       ..translate(fish * 0.28, 0);
     paintFish(canvas, fish, look.ink, look.ground, wag: m.wag);
     canvas.restore();
-  }
 
-  @override
-  bool shouldRepaint(_StagePainter old) => old.inTune != inTune || old.look != look || old.m != m;
-}
-
-/// The strings with their note buttons. The played one vibrates.
-class StringsPainter extends CustomPainter {
-  StringsPainter({
-    required this.motion,
-    required this.look,
-    required this.midi,
-    required this.active,
-    required this.locked,
-    required this.bottom,
-  }) : super(repaint: motion);
-  final Motion motion;
-  final Look look;
-  final List<int> midi;
-  final int? active, locked;
-
-  /// Where the strings end, measured from the bottom edge.
-  final double bottom;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final n = midi.length, slot = size.width / n, end = size.height - bottom;
-    for (var i = 0; i < n; i++) {
-      final x = slot * (i + 0.5);
-      final thick = (1.6 + (64 - midi[i]) * 0.115).clamp(1.6, 6.5);
-      final isActive = i == active;
-      final dim = locked != null && locked != i;
-      final paint = Paint()
-        ..color = look.tint(isActive ? 1 : (dim ? 0.18 : 0.42))
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = thick;
-      final amp = isActive && !motion.reduced ? motion.level * math.min(slot * 0.16, 9) : 0.0;
-      if (amp < 0.2) {
-        canvas.drawLine(Offset(x, 0), Offset(x, end), paint);
-        continue;
-      }
-      // A plucked string blurs into a spindle: both extremes at once.
-      final swing = amp * math.cos(motion.phase * 9);
+    if (sounding) {
+      final c = m.shownCents;
+      final label = c > 0 ? '+$c' : '$c'.replaceFirst('-', '−');
+      final w = pill * (label.length > 3 ? 2.1 : 1.65);
+      final x = fx.clamp(w / 2, size.width - w / 2);
       canvas
-        ..drawPath(_bow(x, end, amp), paint..color = look.tint(0.3))
-        ..drawPath(_bow(x, end, -amp), paint)
-        ..drawPath(_bow(x, end, swing), paint..color = look.ink);
+        ..drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCenter(center: Offset(x, pill / 2), width: w, height: pill),
+            Radius.circular(pill / 2),
+          ),
+          Paint()..color = look.ink,
+        )
+        ..drawPath(
+          Path()
+            ..moveTo(fx - 8, pill - 2)
+            ..lineTo(fx + 8, pill - 2)
+            ..lineTo(fx, pill + 8)
+            ..close(),
+          Paint()..color = look.ink,
+        );
+      _text(canvas, label, pill * 0.62, 850, look.ground, Offset(x, pill / 2));
     }
+    canvas.restore();
   }
 
-  static Path _bow(double x, double end, double a) => Path()
-    ..moveTo(x, 0)
-    ..cubicTo(x + a * 1.33, end * 0.33, x + a * 1.33, end * 0.67, x, end);
-
   @override
-  bool shouldRepaint(StringsPainter old) =>
-      old.look != look || old.midi != midi || old.active != active || old.locked != locked;
+  bool shouldRepaint(_StagePainter old) =>
+      old.sounding != sounding || old.inTune != inTune || old.look != look || old.m != m;
 }

@@ -12,7 +12,7 @@
 
 Open the app, pluck a string, done. Tunaa is a tuner for guitar, bass and ukulele that simply tunes.
 
-A little fish swims to where your note is right now. When it reaches the gate, the whole screen turns green. You can see that even with the phone lying on the table.
+A little fish swims to where your note is right now. The number above it says exactly how far you are off. When it reaches the middle, the whole screen turns green. You can see that even with the phone lying on the table.
 
 SMART SWITCH
 Putting down the guitar and picking up the bass? Just play. Tunaa notices and switches with you.
