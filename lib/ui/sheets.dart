@@ -10,7 +10,7 @@ import 'controls.dart';
 import 'look.dart';
 import 'shapes.dart';
 
-const appVersion = '1.0.0';
+const appVersion = '1.1.0';
 
 /// Slides a panel up from the bottom. [builder] runs again on every change.
 Future<void> showSheet(
