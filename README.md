@@ -33,3 +33,9 @@ flutter test
 ```
 
 Veröffentlichen: siehe [docs/release.md](docs/release.md).
+
+## Lizenz
+
+Copyright (C) 2026 SnowTimSwiss. [GNU AGPLv3](LICENSE) (nur Version 3).
+
+Die Schriften in `assets/fonts/` stehen unter der SIL Open Font License, die Texte liegen daneben.

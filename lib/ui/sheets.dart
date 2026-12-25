@@ -1,16 +1,18 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../core/music.dart';
 import '../core/tuner.dart';
+import '../links.dart';
 import '../strings.dart';
 import 'controls.dart';
 import 'look.dart';
 import 'shapes.dart';
 
-const appVersion = '1.1.0';
+const appVersion = '1.2.0';
 
 /// Slides a panel up from the bottom. [builder] runs again on every change.
 Future<void> showSheet(
@@ -213,6 +215,8 @@ List<Widget> settingRows(BuildContext context, Tuner tuner, Strings s, Look look
       onChanged: tuner.setTheme,
       look: look,
     ),
+    const SizedBox(height: 26),
+    _Feedback(tuner: tuner, s: s, look: look),
     const SizedBox(height: 24),
     Text(
       'Tunaa $appVersion',
@@ -243,6 +247,36 @@ List<Widget> settingRows(BuildContext context, Tuner tuner, Strings s, Look look
       ),
     ),
   ];
+}
+
+/// Starts a mail. Without a mail app the address is copied instead.
+class _Feedback extends StatefulWidget {
+  const _Feedback({required this.tuner, required this.s, required this.look});
+  final Tuner tuner;
+  final Strings s;
+  final Look look;
+
+  @override
+  State<_Feedback> createState() => _FeedbackState();
+}
+
+class _FeedbackState extends State<_Feedback> {
+  bool _copied = false;
+
+  Future<void> _open() async {
+    if (await widget.tuner.openLink('mailto:$feedbackAddress?subject=Tunaa%20$appVersion')) return;
+    await Clipboard.setData(const ClipboardData(text: feedbackAddress));
+    if (mounted) setState(() => _copied = true);
+  }
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Pill(
+      text: _copied ? widget.s['copied'].replaceFirst('{}', feedbackAddress) : widget.s['feedback'],
+      look: widget.look,
+      onTap: _open,
+    ),
+  );
 }
 
 class LicencePage extends StatefulWidget {

@@ -23,6 +23,9 @@ abstract class Native {
   Future<void> play(Int16List samples, int sampleRate);
   Future<void> stopPlaying();
   Future<void> openSettings();
+
+  /// Opens a web page or a mail in another app. False if there is none.
+  Future<bool> openLink(String url);
   Future<Map<String, Object?>> load();
   Future<void> save(String key, String value);
 }
@@ -88,6 +91,9 @@ class DeviceNative extends Native {
 
   @override
   Future<void> openSettings() => _calls.invokeMethod<void>('openSettings');
+
+  @override
+  Future<bool> openLink(String url) async => await _calls.invokeMethod<bool>('openLink', url) ?? false;
 
   @override
   Future<Map<String, Object?>> load() async =>

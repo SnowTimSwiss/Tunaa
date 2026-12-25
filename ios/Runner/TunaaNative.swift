@@ -61,6 +61,9 @@ final class TunaaNative {
     case "openSettings":
       if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
       result(nil)
+    case "openLink":
+      guard let text = call.arguments as? String, let url = URL(string: text) else { return result(false) }
+      UIApplication.shared.open(url) { result($0) }
     case "load":
       result(UserDefaults.standard.dictionary(forKey: Self.settingsKey) ?? [:])
     case "save":

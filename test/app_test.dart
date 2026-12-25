@@ -1,10 +1,13 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tunaa/core/music.dart';
 import 'package:tunaa/core/tuner.dart';
 import 'package:tunaa/native.dart';
+import 'package:tunaa/links.dart';
 import 'package:tunaa/strings.dart';
 import 'package:tunaa/ui/motion.dart';
+import 'package:tunaa/ui/sheets.dart';
 import 'package:tunaa/ui/stage.dart';
 
 import 'fake_native.dart';
@@ -164,6 +167,33 @@ void main() {
     }
     await tester.pump();
     expect(app.native.listening, isTrue);
+  });
+
+  testWidgets('feedback starts a mail, or copies the address', (tester) async {
+    final app = await Rig.start(tester);
+    await tester.tap(find.bySemanticsLabel('Einstellungen'));
+    await tester.pumpAndSettle();
+    final button = find.text('Feedback geben');
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(app.native.log.last, 'mailto:$feedbackAddress?subject=Tunaa%20$appVersion');
+    expect(button, findsOneWidget);
+
+    // The clipboard belongs to the phone, so the test has to stand in for it.
+    Object? copied;
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'];
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    app.native.canOpen = false;
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(copied, feedbackAddress);
+    expect(find.text('Kopiert: $feedbackAddress'), findsOneWidget);
   });
 
   testWidgets('settings and tunings are saved and restored', (tester) async {

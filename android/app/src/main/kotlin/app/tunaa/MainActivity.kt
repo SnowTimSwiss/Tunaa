@@ -1,6 +1,7 @@
 package app.tunaa
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -64,6 +65,16 @@ class MainActivity : FlutterActivity() {
                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)),
                 )
                 result.success(null)
+            }
+            "openLink" -> {
+                val uri = Uri.parse(call.arguments as String)
+                val action = if (uri.scheme == "mailto") Intent.ACTION_SENDTO else Intent.ACTION_VIEW
+                try {
+                    startActivity(Intent(action, uri))
+                    result.success(true)
+                } catch (_: ActivityNotFoundException) {
+                    result.success(false)
+                }
             }
             "load" -> result.success(HashMap(prefs.all))
             "save" -> {

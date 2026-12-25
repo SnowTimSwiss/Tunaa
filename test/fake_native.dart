@@ -47,6 +47,13 @@ class FakeNative extends Native {
   Future<void> stopPlaying() async => log.add('stopPlaying');
   @override
   Future<void> openSettings() async => log.add('settings');
+  bool canOpen = true;
+  @override
+  Future<bool> openLink(String url) async {
+    log.add(url);
+    return canOpen;
+  }
+
   @override
   Future<Map<String, Object?>> load() async => saved;
   @override

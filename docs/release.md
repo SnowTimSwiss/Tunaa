@@ -34,7 +34,7 @@
    | Kategorie | Musik & Audio |
    | Werbung | Nein |
    | Datensicherheit | Es werden keine Daten erhoben oder geteilt |
-   | Datenschutzerklärung | öffentliche URL von `docs/privacy.html` (vorher Kontakt eintragen) |
+   | Datenschutzerklärung | öffentliche URL von `docs/privacy.html` |
    | Zielgruppe | ab 13 (jünger zieht die Familienrichtlinien nach sich) |
 
 5. **Geschlossener Test.** Neue private Entwicklerkonten müssen vor der Veröffentlichung einen geschlossenen Test mit mehreren Testern über mehrere Tage laufen lassen. Die aktuellen Zahlen zeigt die Play Console.

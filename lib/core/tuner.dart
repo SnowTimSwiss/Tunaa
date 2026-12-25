@@ -22,6 +22,8 @@ class Tuner extends ChangeNotifier {
 
   final Native _native;
 
+  Future<bool> openLink(String url) => _native.openLink(url);
+
   /// Within this many cents a string counts as in tune.
   static const inTuneCents = 3.0;
   static const _releaseCents = 5.0;
