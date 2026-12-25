@@ -27,6 +27,7 @@ class Tuner extends ChangeNotifier {
   /// Within this many cents a string counts as in tune.
   static const inTuneCents = 3.0;
   static const _releaseCents = 5.0;
+  static const _goodFramesNeeded = 9; // ~190 ms
   static const minA4 = 415, maxA4 = 466;
 
   // Settings
@@ -225,7 +226,8 @@ class Tuner extends ChangeNotifier {
 
     final good = cents.abs() <= (inTune ? _releaseCents : inTuneCents);
     if (!good) {
-      _goodFrames = 0;
+      // Real strings wobble: a near miss costs a little, a real one everything.
+      _goodFrames = cents.abs() <= _releaseCents ? math.max(0, _goodFrames - 2) : 0;
       if (inTune) {
         inTune = false;
         notifyListeners();
@@ -233,7 +235,7 @@ class Tuner extends ChangeNotifier {
       if (cents.abs() > 10 && _recent.length == 5 && tuned.remove(activeString)) notifyListeners();
       return;
     }
-    if (!inTune && ++_goodFrames >= 12) {
+    if (!inTune && ++_goodFrames >= _goodFramesNeeded) {
       inTune = true;
       final wasComplete = complete;
       final isNew = tuned.add(activeString!);

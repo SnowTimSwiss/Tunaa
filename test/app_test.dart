@@ -1,9 +1,11 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tunaa/core/music.dart';
+import 'package:tunaa/core/pitch.dart';
 import 'package:tunaa/core/tuner.dart';
 import 'package:tunaa/native.dart';
 import 'package:tunaa/links.dart';
@@ -240,6 +242,25 @@ void main() {
     await app.pluckMidi(67);
     expect(app.tuner.instrument, Instrument.ukulele);
     await app.settle();
+  });
+
+  test('a wobble only delays the tick a little, a wrong note never gets one', () {
+    // Frames until the string counts as in tune, repeating [cents].
+    int? frames(List<double> cents) {
+      final tuner = Tuner(FakeNative());
+      for (var n = 0; n < 200; n++) {
+        final hz = 110 * math.pow(2, cents[n % cents.length] / 1200).toDouble();
+        tuner.onFrame(PitchFrame(hz, .95, .1));
+        if (tuner.inTune) return n + 1;
+      }
+      return null;
+    }
+
+    expect(frames([0]), lessThanOrEqualTo(10));
+    // Six readings right, then three just outside, over and over.
+    expect(frames([1, 1, 1, 1, 1, 1, 4.5, 4.5, 4.5]), lessThanOrEqualTo(20));
+    expect(frames([4.2]), isNull);
+    expect(frames([-6, -4]), isNull);
   });
 
   test('version numbers agree', () {
