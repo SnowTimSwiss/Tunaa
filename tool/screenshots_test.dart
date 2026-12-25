@@ -95,6 +95,12 @@ void main() {
     await a.tester.tap(find.bySemanticsLabel('Einstellungen'));
     await a.tester.pumpAndSettle();
   });
+  shotOn('x-settings-end', (a) async {
+    await a.tester.tap(find.bySemanticsLabel('Einstellungen'));
+    await a.tester.pumpAndSettle();
+    await a.tester.ensureVisible(find.text('Datenschutz'));
+    await a.tester.pumpAndSettle();
+  });
   shotOn('x-settings-one', saved: {'hidden': 'bass,ukulele'}, (a) async {
     await a.tester.tap(find.bySemanticsLabel('Einstellungen'));
     await a.tester.pumpAndSettle();

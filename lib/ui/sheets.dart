@@ -12,7 +12,7 @@ import 'controls.dart';
 import 'look.dart';
 import 'shapes.dart';
 
-const appVersion = '1.0.0';
+const appVersion = '1.0.1';
 
 /// Slides a panel up from the bottom. [builder] runs again on every change.
 Future<void> showSheet(
@@ -157,6 +157,20 @@ List<Widget> settingRows(BuildContext context, Tuner tuner, Strings s, Look look
       child: GlyphIcon(g, color: look.ink),
     ),
   );
+  Widget link(String text, VoidCallback onTap) => Tap(
+    onTap: onTap,
+    child: Center(
+      widthFactor: 1,
+      child: Text(
+        text,
+        style: type(
+          15,
+          weight: 600,
+          color: look.ink,
+        ).copyWith(decoration: TextDecoration.underline, decorationColor: look.ink),
+      ),
+    ),
+  );
   return [
     heading(s['instruments']),
     Row(
@@ -243,22 +257,20 @@ List<Widget> settingRows(BuildContext context, Tuner tuner, Strings s, Look look
       textAlign: TextAlign.center,
       style: type(15, weight: 480, color: look.quiet),
     ),
-    Tap(
-      onTap: () => Navigator.of(context).push(
-        PageRouteBuilder<void>(
-          pageBuilder: (_, _, _) => LicencePage(title: s['licences'], close: s['close'], look: look),
-        ),
-      ),
-      child: Center(
-        child: Text(
+    Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 20,
+      children: [
+        link(s['privacy'], () => tuner.openLink(privacyPage)),
+        link(
           s['licences'],
-          style: type(
-            15,
-            weight: 600,
-            color: look.ink,
-          ).copyWith(decoration: TextDecoration.underline, decorationColor: look.ink),
+          () => Navigator.of(context).push(
+            PageRouteBuilder<void>(
+              pageBuilder: (_, _, _) => LicencePage(title: s['licences'], close: s['close'], look: look),
+            ),
+          ),
         ),
-      ),
+      ],
     ),
   ];
 }

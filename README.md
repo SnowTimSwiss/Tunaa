@@ -27,7 +27,7 @@ Open the app, pluck a string, done. Tunaa is a tuner that tunes, and nothing els
 
 ## What it does not do
 
-No ads, no account, no tracking. On Android the app does not even have permission to use the internet. The sound is analysed on your phone and never saved. [Privacy](docs/privacy.html)
+No ads, no account, no tracking. On Android the app does not even have permission to use the internet. The sound is analysed on your phone and never saved. [Privacy](PRIVACY.md)
 
 ## Build it yourself
 

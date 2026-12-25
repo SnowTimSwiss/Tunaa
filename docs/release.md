@@ -28,16 +28,18 @@ Beide Dateien gut aufbewahren: Updates brauchen denselben Schlüssel. Selbst bau
 
 ## Einmalig: Google Play einrichten
 
-| Feld | Antwort |
+| Aufgabe | Antwort |
 | --- | --- |
-| Texte | `listing.md` pro Sprache |
-| Grafiken | `icon.png`, dazu `feature-graphic.png` und `screenshots` pro Sprache |
-| Kategorie | Musik & Audio |
-| Werbung | Nein |
-| Datensicherheit | Es werden keine Daten erhoben oder geteilt |
-| Datenschutzerklärung | öffentliche URL von `docs/privacy.html` |
-| Kontakt | tunaa@timserver.uk |
+| Datenschutzerklärung | https://github.com/SnowTimSwiss/Tunaa/blob/main/PRIVACY.md |
+| Anmeldedaten | Alles ist ohne Zugangsdaten nutzbar |
+| Anzeigen | Keine Werbung |
+| Einstufung des Inhalts | Kategorie „Alle anderen App-Typen“, alle Fragen mit Nein |
 | Zielgruppe | ab 13 (jünger zieht die Familienrichtlinien nach sich) |
+| Datensicherheit | Es werden keine Daten erhoben oder geteilt |
+| Behörden, Finanzen, Gesundheit | Nein, nichts davon |
+| Kategorie | Musik & Audio |
+| Kontakt | tunaa@timserver.uk |
+| Store-Eintrag | `listing.md`, `feature-graphic.png` und `screenshots` pro Sprache, dazu `icon.png` |
 
 Neue private Entwicklerkonten müssen vor der Veröffentlichung einen geschlossenen Test mit mehreren Testern über mehrere Tage laufen lassen. Die aktuellen Zahlen zeigt die Play Console.
 

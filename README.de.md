@@ -27,7 +27,7 @@ App öffnen, Saite anschlagen, fertig. Tunaa ist ein Tuner, der stimmt, und sons
 
 ## Was Tunaa nicht macht
 
-Keine Werbung, kein Konto, kein Tracking. Auf Android hat die App nicht einmal die Berechtigung für das Internet. Der Ton wird auf deinem Handy ausgewertet und nie gespeichert. [Datenschutz](docs/privacy.html)
+Keine Werbung, kein Konto, kein Tracking. Auf Android hat die App nicht einmal die Berechtigung für das Internet. Der Ton wird auf deinem Handy ausgewertet und nie gespeichert. [Datenschutz](PRIVACY.md#tunaa-datenschutzerklärung)
 
 ## Mehr
 

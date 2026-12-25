@@ -193,6 +193,13 @@ void main() {
       return null;
     });
     addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await tester.ensureVisible(find.text('Datenschutz'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Datenschutz'));
+    expect(app.native.log.last, privacyPage);
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+
     app.native.canOpen = false;
     await tester.tap(button);
     await tester.pumpAndSettle();

@@ -1,7 +1,7 @@
 name: tunaa
 description: "Tunaa – der schnelle Tuner für Gitarre, Bass und Ukulele."
 publish_to: "none"
-version: 1.0.0+10000
+version: 1.0.1+10001
 
 environment:
   sdk: ^3.14.0
