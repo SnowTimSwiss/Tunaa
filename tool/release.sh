@@ -26,11 +26,12 @@ cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "$out/tunaa-$version.
 cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk "$out/tunaa-$version-old-phones.apk"
 
 # One folder per language, the way the Play Console asks for it.
-for lang in de en; do
-  mkdir -p "$play/$lang/screenshots"
+for lang in en de fr it es; do
+  mkdir -p "$play/$lang/screenshots" "$play/$lang/screenshots-tablet"
   cp store/$lang/listing.md "$play/$lang/"
   cp store/graphics/feature-$lang.png "$play/$lang/feature-graphic.png"
   cp store/screenshots/$lang-*.png "$play/$lang/screenshots/"
+  cp store/screenshots/tablet/$lang-*.png "$play/$lang/screenshots-tablet/"
 done
 cp store/graphics/icon-512.png "$play/icon.png"
 cp docs/release.md "$play/ANLEITUNG.md"

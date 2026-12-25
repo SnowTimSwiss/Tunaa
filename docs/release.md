@@ -39,7 +39,7 @@ Beide Dateien gut aufbewahren: Updates brauchen denselben Schlüssel. Selbst bau
 | Behörden, Finanzen, Gesundheit | Nein, nichts davon |
 | Kategorie | Musik & Audio |
 | Kontakt | tunaa@timserver.uk |
-| Store-Eintrag | `listing.md`, `feature-graphic.png` und `screenshots` pro Sprache, dazu `icon.png` |
+| Store-Eintrag | `listing.md`, `feature-graphic.png`, `screenshots` und `screenshots-tablet` (für 7 und 10 Zoll) pro Sprache, dazu `icon.png` |
 
 Neue private Entwicklerkonten müssen vor der Veröffentlichung einen geschlossenen Test mit mehreren Testern über mehrere Tage laufen lassen. Die aktuellen Zahlen zeigt die Play Console.
 

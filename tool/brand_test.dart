@@ -115,6 +115,9 @@ void main() {
       for (final (lang, line) in [
         ('de', 'Gitarre, Bass und Ukulele.\nOhne Werbung.'),
         ('en', 'Guitar, bass and ukulele.\nNo ads.'),
+        ('fr', 'Guitare, basse et ukulélé.\nSans pub.'),
+        ('it', 'Chitarra, basso e ukulele.\nSenza pubblicità.'),
+        ('es', 'Guitarra, bajo y ukelele.\nSin anuncios.'),
       ]) {
         await save('store/graphics/feature-$lang.png', 1024, 500, (c) {
           c.drawColor(ground, BlendMode.src);

@@ -30,8 +30,8 @@ void main() {
     String lang = 'de',
     Map<String, String> saved = const {},
     MicPermission permission = MicPermission.granted,
-    Size size = const Size(1080, 2160),
-    double ratio = 2.75,
+    Size size = const Size(1080, 1920),
+    double ratio = 2.6,
   }) => testWidgets(name, (tester) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = ratio;
@@ -42,11 +42,14 @@ void main() {
     await app.settle();
   });
 
-  // 6.9" iPhone and 13" iPad are the sizes App Store Connect asks for.
-  for (final (device, size, ratio) in const [
-    ('', Size(1080, 2160), 2.75),
-    ('iphone/', Size(1320, 2868), 3.0),
-    ('ipad/', Size(2064, 2752), 2.0),
+  // Google Play wants 9:16. 6.9" iPhone and 13" iPad are the sizes App Store
+  // Connect asks for.
+  const all = ['de', 'en', 'fr', 'it', 'es'], apple = ['de', 'en'];
+  for (final (device, size, ratio, languages) in const [
+    ('', Size(1080, 1920), 2.6, all),
+    ('tablet/', Size(1440, 2560), 1.8, all),
+    ('iphone/', Size(1320, 2868), 3.0, apple),
+    ('ipad/', Size(2064, 2752), 2.0, apple),
   ]) {
     void shot(
       String name,
@@ -54,7 +57,7 @@ void main() {
       required String lang,
       Map<String, String> saved = const {},
     }) => shotOn('$device$name', act, lang: lang, saved: saved, size: size, ratio: ratio);
-    for (final l in ['de', 'en']) {
+    for (final l in languages) {
       shot('$l-1-flat', lang: l, (a) async {
         for (final m in [40, 45]) {
           await a.pluckMidi(m, seconds: .7);
@@ -76,7 +79,7 @@ void main() {
         await a.pluckMidi(60, cents: 22, seconds: .6, level: .3);
       });
       shot('$l-5-tunings', lang: l, (a) async {
-        await a.tester.tap(find.text('Standard'));
+        await a.tester.tap(find.text(a.strings['standard']));
         await a.tester.pumpAndSettle();
       });
       shot('$l-6-dark', lang: l, saved: {'theme': 'dark', 'instrument': 'bass'}, (a) async {
